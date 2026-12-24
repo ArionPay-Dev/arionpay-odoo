@@ -1,6 +1,6 @@
 """Build the Odoo module zips: copies the ArionPay Python SDK into payment_arionpay/lib/arionpay, then zips it twice.
-   python3 build.py  ->  dist/payment_arionpay-20.0-1.0.0.zip       (Odoo 20)
-                         dist/payment_arionpay-17.0-19.0-1.0.0.zip  (Odoo 17, 18 and 19)
+   python3 build.py  ->  dist/payment_arionpay-20.0-1.0.1.zip       (Odoo 20)
+                         dist/payment_arionpay-17.0-19.0-1.0.1.zip  (Odoo 17, 18 and 19)
    Unzip into an addons path, then install the app. The Python code is the same; only the payment method data
    and the manifest version differ."""
 import os, re, shutil, zipfile, pathlib
@@ -19,8 +19,8 @@ for old in (HERE / "dist").glob("payment_arionpay-*.zip"):
     old.unlink()
 manifest = (MOD / "__manifest__.py").read_text()
 variants = {
-    "payment_arionpay-20.0-1.0.0.zip": ("20.0.1.0.0", "payment_method_data.xml"),
-    "payment_arionpay-17.0-19.0-1.0.0.zip": ("1.0.0", "payment_method_data_17_19.xml"),
+    "payment_arionpay-20.0-1.0.1.zip": ("20.0.1.0.1", "payment_method_data.xml"),
+    "payment_arionpay-17.0-19.0-1.0.1.zip": ("1.0.1", "payment_method_data_17_19.xml"),
 }
 for name, (version, method_data) in variants.items():
     out = HERE / "dist" / name

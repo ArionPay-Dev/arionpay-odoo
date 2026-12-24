@@ -6,8 +6,8 @@ For Odoo 17, 18, 19 and 20. Tested on Odoo 18.0, 19.0 and 20.0 (Community) with 
 
 Two zips, with the same code and different data files for each version:
 
-- **Odoo 20**: `payment_arionpay-20.0-1.0.0.zip`
-- **Odoo 17, 18 and 19**: `payment_arionpay-17.0-19.0-1.0.0.zip`
+- **Odoo 20**: `payment_arionpay-20.0-1.0.1.zip`
+- **Odoo 17, 18 and 19**: `payment_arionpay-17.0-19.0-1.0.1.zip`
 
 ## Install
 
@@ -41,3 +41,7 @@ Also check, in your ArionPay store settings, that **Old ArionPay (v1) integratio
 - Refunds are made from your own wallet; then record the refund in Odoo by hand.
 - The module sends ArionPay the transaction reference, amount and currency. It does not send the customer's name or email.
 - Like Odoo's other providers, the keys are visible to system administrators only (masked fields).
+
+## Changes
+
+- **1.0.1**: In test mode, payments of test invoices are confirmed by the webhook again. Since ArionPay 2.0.78 their webhooks carry `"test": true`, and the provider took them for "Send test webhook" events and ignored them. A webhook of a test invoice while the provider is in live mode is now answered 200 and written to the log (it was 409, which ArionPay retries for 3 days and then counts as failed). Nothing is paid, as before.

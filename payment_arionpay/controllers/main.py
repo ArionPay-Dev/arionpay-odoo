@@ -5,7 +5,7 @@ from odoo import http
 from odoo.http import request
 
 from odoo.addons.payment_arionpay import const
-from odoo.addons.payment_arionpay.lib.arionpay import ArionPayError, SignatureError, is_test_event, verify_webhook
+from odoo.addons.payment_arionpay.lib.arionpay import ArionPayError, SignatureError, verify_webhook
 from odoo.addons.payment_arionpay.models.payment_transaction import RETURN_URL, WEBHOOK_URL
 
 try:  # Odoo 19+
@@ -43,13 +43,20 @@ class ArionPayController(http.Controller):
         except SignatureError as error:
             _logger.warning("ArionPay webhook refused: %s", error)
             return self._json(401, {"error": "invalid signature"})
-        if is_test_event(event):
+        # "Send test webhook" events (ids evt_test_... and inv_test_...) never touch a transaction. Not is_test_event():
+        # since ArionPay 2.0.78 real events of test invoices carry a top-level "test" too, and in test mode those still pay.
+        if str(event.get("id") or "").startswith("evt_test_") or str(((event.get("data") or {}).get("invoice") or {}).get("id") or "").startswith("inv_test_"):
             _logger.info("ArionPay test webhook received (%s). Nothing changed.", event.get("type"))
             return self._json(200, {"received": True, "test": True})
         invoice = event["data"]["invoice"]
         meta = invoice.get("metadata") or {}
         if not tx_sudo or meta.get("odoo_site") != provider._arionpay_site_id():
             return self._json(200, {"received": True, "ignored": "not a payment of this database"})
+        if invoice.get("test") and not provider._arionpay_is_test():
+            # A test invoice paid with pretend money while the provider is live: nothing changes. Answered as received
+            # (not an error ArionPay would retry for 3 days), noted in the log.
+            _logger.warning("ArionPay invoice %s is a TEST invoice (paid with pretend money, no real payment) and provider %s is now live: %s NOT paid.", invoice.get("id"), provider.id, reference)
+            return self._json(200, {"received": True, "ignored": "test_invoice_in_live_mode"})
         if bool(invoice.get("test")) != provider._arionpay_is_test():
             return self._json(409, {"error": "test/live mismatch"})
         self._feed(tx_sudo, {"reference": reference, "event": event["type"], "source": "webhook", "invoice": invoice})

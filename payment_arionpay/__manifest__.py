@@ -2,7 +2,7 @@
     "name": "Payment Provider: ArionPay (crypto)",
     "category": "Accounting/Payment Providers",
     "sequence": 360,
-    "version": "20.0.1.0.0",
+    "version": "20.0.1.0.1",
     "summary": "Crypto payments (Bitcoin, USDT, Litecoin, Ethereum, TRON and more) paid straight to your own wallet.",
     "description": " ",
     "author": "ArionPay",
